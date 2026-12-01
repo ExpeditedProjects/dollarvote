@@ -7,3 +7,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Deploys
+
+- Production is the Vercel project `dollarvote` (team `expeditedprojects`, root directory `web/`), serving dollarvote.us. The database is Neon Postgres (`dollarvote-db`, a Vercel Marketplace resource); the integration sets `DATABASE_URL` and the `POSTGRES_*`/`PG*` vars. Env vars are Production-only.
+- A merge to `main` deploys: Vercel builds it (only `main` builds, per `vercel.json`), its `vercel.deployment.ready` dispatch runs `ci.yml`'s `test` on that SHA, and the Vercel Deployment Check `deploy-gate` keeps the production alias on the previous build until it passes. Don't `vercel deploy --prod` by hand.
+- Data-loading scripts write to whatever `DATABASE_URL` they're given. To load production, use Neon's unpooled URL (`DATABASE_URL_UNPOOLED` from `vercel env pull --environment production`).
+- The Heroku app `dollarvote` (and its Heroku Postgres) is retired as of 2026-12-01 but kept for rollback. Don't deploy to it or load data into it.
