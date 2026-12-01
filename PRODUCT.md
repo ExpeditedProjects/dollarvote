@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js App Router, TypeScript, Node.js (user's choice). Server components query Postgres directly. Local Postgres database `dollarvote` in development; the final home is the Heroku app `dollarvote` (Heroku Postgres). Nothing goes to Heroku without the user's explicit go.
+Next.js App Router, TypeScript, Node.js (user's choice). Server components query Postgres directly. Local Postgres database `dollarvote` in development; production is the Vercel project `dollarvote` with Neon Postgres (see `web/AGENTS.md` for how deploys work). The old Heroku app `dollarvote` is retired but kept for rollback.
 
 ## Users
 
