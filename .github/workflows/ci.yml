@@ -23,6 +23,25 @@ jobs:
     if: github.event_name != 'repository_dispatch' || github.event.client_payload.environment == 'production'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # tests/data.test.mjs and the smoke suite (web/smoke/) run the real pg driver and the built app on a Postgres
+    # rebuilt from web/db/schema.sql and seeded with web/db/seed.sql (web/tests/db-setup.mjs).
+    services:
+      postgres:
+        # Production (Neon) runs Postgres 18 (18.7 as of 2026-12-02).
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dollarvote_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/dollarvote_test
+      NEXT_TELEMETRY_DISABLED: 1
     defaults:
       run:
         working-directory: web
@@ -40,7 +59,28 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - id: playwright
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+      # No --with-deps: the GitHub ubuntu image already ships Chromium's system libraries.
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: npx playwright install --only-shell chromium
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Boots the build with next start on the seeded test database and drives the critical flows (AGENTS.md).
+      - run: npm run smoke
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: |
+            web/smoke/playwright-report/
+            web/smoke/test-results/
+          retention-days: 7
