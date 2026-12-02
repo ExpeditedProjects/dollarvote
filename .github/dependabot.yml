@@ -5,6 +5,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # Keep @types/node on the runtime's major (Node 24 on Vercel and in CI); newer types let code
+      # typecheck against Node APIs production doesn't have.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
     groups:
       minor-and-patch:
         applies-to: version-updates
