@@ -59,6 +59,10 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      # Vercel's build runs `npm install`, which fails on peer conflicts that `npm ci` only warns about
+      # (crux #76, vitest 5). This catches them before merge.
+      - name: Vercel install check
+        run: npm install --dry-run --no-audit --no-fund
       - id: playwright
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - id: playwright-cache
