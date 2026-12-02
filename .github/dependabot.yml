@@ -10,6 +10,10 @@ updates:
       # typecheck against Node APIs production doesn't have.
       - dependency-name: "@types/node"
         versions: [">=25"]
+      # typescript-eslint (via eslint-config-next) peers typescript <6.1, so TS 7 fails npm install.
+      # The Dependabot fixer routine re-checks each run and removes this once it allows 7.
+      - dependency-name: "typescript"
+        versions: [">=7"]
     groups:
       minor-and-patch:
         applies-to: version-updates
