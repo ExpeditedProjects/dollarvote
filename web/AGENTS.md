@@ -14,3 +14,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - A merge to `main` deploys: Vercel builds it (only `main` builds, per `vercel.json`), its `vercel.deployment.ready` dispatch runs `ci.yml`'s `test` on that SHA, and the Vercel Deployment Check `deploy-gate` keeps the production alias on the previous build until it passes. Don't `vercel deploy --prod` by hand.
 - Data-loading scripts write to whatever `DATABASE_URL` they're given. To load production, use Neon's unpooled URL (`DATABASE_URL_UNPOOLED` from `vercel env pull --environment production`).
 - The Heroku app `dollarvote` (and its Heroku Postgres) is retired as of 2026-12-01 but kept for rollback. Don't deploy to it or load data into it.
+
+- Tests: `npm test` runs `node --test` over `web/tests/*.test.mjs` (pure `src/lib` helpers; Node 24 strips the TS types, so tests import `.ts` files directly). It runs in the required `test` job, which the Dependabot fixer needs before it will auto-merge.
